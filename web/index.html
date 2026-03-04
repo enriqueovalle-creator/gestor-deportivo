@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torneo Presi</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body { background: #121212; color: white; font-family: sans-serif; padding: 15px; }
+.nav { display: flex; gap: 10px; margin-bottom: 20px; }
+.nav button { flex: 1; padding: 15px; background: #333; color: #00ff00; border-radius: 8px; font-weight: bold; }
+.card { background: #1e1e1e; padding: 20px; border-radius: 12px; border: 1px solid #333; }
+input { width: 100%; padding: 15px; margin: 10px 0; background: #2a2a2a; border: 1px solid #444; color: white; border-radius: 8px; box-sizing: border-box; }
+.btn-add { width: 100%; padding: 15px; background: #4b0082; color: #00ff00; border: none; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="nav">
+<button onclick="showSec('admin')">ADMIN</button>
+<button onclick="showSec('tabla')">TABLA</button>
+</div>
+<div id="sec-admin" class="card">
+<h3>Registrar Equipo</h3>
+<input type="text" id="nombreEquipo" placeholder="Nombre del equipo">
+<button class="btn-add" onclick="agregarEquipo()">+ GUARDAR EQUIPO</button>
+</div>
+<div id="sec-tabla" class="card" style="display:none">
+<h3>Posiciones</h3>
+<table>
+<thead><tr><th>EQUIPO</th><th>PJ</th><th>PTS</th></tr></thead>
+<tbody id="lista-body"></tbody>
+</table>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
+
+const config = { databaseURL: "https://torneo-basquet-default-rtdb.firebaseio.com" };
+const app = initializeApp(config);
+const db = getDatabase(app);
+window.showSec = (id) => {
+document.getElementById('sec-admin').style.display = id === 'admin' ? 'block' : 'none';
+document.getElementById('sec-tabla').style.display = id === 'tabla' ? 'block' : 'none';
+};
+
+window.agregarEquipo = () => {
+const nom = document.getElementById('nombreEquipo').value.trim();
+if(!nom) return alert("Escribe un nombre");
+set(ref(db, 'asientos/equipos/' + nom), { nombre: nom, pj: 0, pts: 0 });
+document.getElementById('nombreEquipo').value = "";
+alert("Equipo guardado");
+};
+onValue(ref(db, 'asientos/equipos'), (snap) => {
+const body = document.getElementById('lista-body');
+body.innerHTML = "";
+const data = snap.val();
+if(data) Object.keys(data).forEach(k => {
+const e = data[k];
+body.innerHTML += "<tr><td>"+e.nombre+"</td><td>"+e.pj+"</td><td>"+e.pts+"</td></tr>";
+});
+});
+</script></body></html>
